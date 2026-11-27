@@ -51,3 +51,6 @@ td {min-width:57px;max-width:195px;overflow-wrap:anywhere;}
 .skip:focus {transform:none;}
 
 .berth-funnel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0;} .berth-funnel li{min-height:78px;display:flex;flex-direction:column;gap:7px;background:var(--wash);padding:12px 18px 12px 12px;border-radius:2px 22px 22px 2px;} .berth-funnel span{font-size:.79rem;} .tide-readings{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;}
+
+.roster-heading{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);}
+.roster-heading h3{font-size:.95rem;}

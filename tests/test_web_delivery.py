@@ -50,3 +50,13 @@ def test_large_request_returns_structured_error():
     response = application.test_client().post("/api/scenario", json={"capacity": "X" * 9000})
     assert response.status_code == 413
     assert response.get_json()["code"] == "REQUEST_TOO_LARGE"
+
+
+def test_roster_is_published_and_unique_per_call():
+    model = application.test_client().get("/api/overview").get_json()
+    roster = model["roster"]
+    assert roster and [row["call"] for row in roster] == sorted(row["call"] for row in roster)
+    assert len({row["call"] for row in roster}) == len(roster)
+    assert {row["decision"] for row in roster} & {"采用新报港", "保留旧结果", "转人工", "撤港"}
+    conflict = next(row for row in roster if row["decision"] == "转人工")
+    assert conflict["eligible"] is False

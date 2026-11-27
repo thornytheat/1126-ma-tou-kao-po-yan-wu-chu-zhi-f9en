@@ -126,6 +126,16 @@ function renderEvidence() {
     }
 }
 
+function renderRoster(roster) {
+    const columns = {call:'航次',decision:'裁决',revision:'有效版次',late_revision:'晚到版次',
+                     high:'占泊上界分',risk:'候泊概率',eligible:'自动处置',reason:'依据'};
+    const target = byId('roster');
+    if (!target) return;
+    const count = byId('roster-count');
+    if (count) count.textContent = `${roster.length} 条 · 每航次唯一`;
+    renderTable(target, roster, columns);
+}
+
 function render(snapshot) {
     active = snapshot;
     selectedRow = null;
@@ -134,6 +144,7 @@ function render(snapshot) {
     byId('export').disabled = false;
     renderMetrics(snapshot.metrics);
     renderRows();
+    renderRoster(snapshot.roster || []);
     renderEvidence();
     const chart = byId('chart');
     chart.replaceChildren();

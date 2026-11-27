@@ -12,6 +12,7 @@ AI/ML / 传统ML · 集装箱靠港时长预测、候泊超时与靠泊调配
 | M4 | 候泊风险 | 带惩罚二分类拟合靠泊超时，留出折做平滑分桶校准并拦截异常工况 | `src/berthwise/queue_pressure/hazard.py` `src/berthwise/queue_pressure/contracts.py` `src/berthwise/queue_pressure/service.py` | `tests/test_queue_pressure.py` |
 | M5 | 靠泊调配 | 按冷藏、紧急与承诺窗口分派，潮位净余排序并维护逐泊位不可重叠预留 | `src/berthwise/berth_assignment/planner.py` `src/berthwise/berth_assignment/contracts.py` `src/berthwise/berth_assignment/service.py` | `tests/test_berth_assignment.py` |
 | M6 | 滞港复核 | 独立复核泊位占用冲突和净水深，量化等泊分钟及冷藏箱保障支出 | `src/berthwise/turnaround_review/recheck.py` `src/berthwise/turnaround_review/contracts.py` `src/berthwise/turnaround_review/service.py` | `tests/test_turnaround_review.py` |
+| M7 | 报港修订入口 | 按修订时点、训练域与名单发布态裁决采用新报港或保留旧结果，产出每航次唯一的处置名单 | `src/berthwise/queue_pressure/adjudication.py` `src/berthwise/vessel_notices/revisions.py` `src/berthwise/pipeline.py` | `tests/test_revision_adjudication.py` |
 
 ## 边界案例
 
@@ -27,3 +28,8 @@ AI/ML / 传统ML · 集装箱靠港时长预测、候泊超时与靠泊调配
 | TRAP-44 | 极端吃水和箱量工况 | 直接接收近邻分位数 | 距离拒绝自动放行 | `src/berthwise/dwell_estimator/neighbors.py` | `tests/test_dwell_estimator.py::test_stable_neighbors_and_calibrated_bounds` |
 | TRAP-53 | 批次追加异常大船 | 批归一改变其他位置 | 推断尺度只读取拟合结果 | `src/berthwise/dwell_estimator/neighbors.py` | `tests/test_dwell_estimator.py::test_prediction_is_batch_invariant` |
 | TRAP-54 | 预报或计划粒度变化 | 复用陈旧复核 | 配置与输入内容共同签名 | `src/berthwise/turnaround_review/recheck.py` | `tests/test_turnaround_review.py::test_deterministic_fingerprint_and_upstream_key` |
+| TRAP-61 | 晚到报港修订落在已发布名单之后 | 直接用新版改写已发布风险 | 保留旧结果，晚到版次仅作人工参考 | `src/berthwise/queue_pressure/adjudication.py` | `tests/test_revision_adjudication.py::test_late_revision_cannot_rewrite_published_result` |
+| TRAP-62 | 冻结旧结果掩盖晚到真实高压 | 静默保留旧结果 | 在域且翻紧急时转人工并留存参考视图 | `src/berthwise/queue_pressure/adjudication.py` | `tests/test_revision_adjudication.py::test_late_revision_high_pressure_escalates_instead_of_freezing` |
+| TRAP-63 | 新报港箱量与旧版本上界/概率混搭 | 跨版本拼装结果 | 有效报港、上界与概率绑定同一版本并校验 | `src/berthwise/queue_pressure/adjudication.py` | `tests/test_revision_adjudication.py::test_effective_notice_high_and_risk_share_one_version` |
+| TRAP-64 | 同航次反复重跑或重复推送 | 名单追加重复行 | 按航次键唯一，同版同内容不新增 | `src/berthwise/queue_pressure/adjudication.py` | `tests/test_revision_adjudication.py::test_roster_is_unique_per_call_under_merge` |
+| TRAP-65 | 同版同权内容冲突 | 依到达顺序误取一条 | 隔离冲突并转人工，不进自动名单 | `src/berthwise/queue_pressure/adjudication.py` | `tests/test_revision_adjudication.py::test_same_version_same_weight_conflict_goes_manual_and_never_auto` |
